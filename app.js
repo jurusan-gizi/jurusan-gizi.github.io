@@ -199,6 +199,13 @@
   // ---------- Menu kiri / laci ----------
   function seAsal(url) { try { return new URL(url, location.href).origin === location.origin; } catch (e) { return false; } }
 
+  /**
+   * Kelompok "Alat Bantu" di menu kiri: isi dengan kolom "id" dari sheet Aplikasi.
+   * Urutan tampil tetap mengikuti kolom "urutan" di sheet. Tambah id baru di sini bila perlu.
+   */
+  const ALAT_BANTU = ['studio-foto', 'sipindai', 'hapus-latar'];
+  function alatBantu(a) { return ALAT_BANTU.indexOf(String(a.id || '').toLowerCase()) >= 0; }
+
   function gambarMenu() {
     const nav = $('menu');
     nav.innerHTML = '';
@@ -217,8 +224,11 @@
     };
     const judul = (t) => { const h = document.createElement('p'); h.className = 'menu-judul'; h.textContent = t; return h; };
     nav.appendChild(tombol(null));
-    const dalam = APPS.filter((a) => seAsal(a.url)), luar = APPS.filter((a) => !seAsal(a.url));
+    const dalam = APPS.filter((a) => seAsal(a.url) && !alatBantu(a)),
+      bantu = APPS.filter((a) => seAsal(a.url) && alatBantu(a)),
+      luar = APPS.filter((a) => !seAsal(a.url));
     if (dalam.length) { nav.appendChild(judul('Aplikasi Jurusan')); dalam.forEach((a) => nav.appendChild(tombol(a))); }
+    if (bantu.length) { nav.appendChild(judul('Alat Bantu')); bantu.forEach((a) => nav.appendChild(tombol(a))); }
     if (luar.length) { nav.appendChild(judul('Aplikasi luar · tab baru')); luar.forEach((a) => nav.appendChild(tombol(a))); }
     tandaiMenu();
   }
